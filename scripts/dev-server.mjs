@@ -136,11 +136,31 @@ function serveStatic(req, res) {
   fs.stat(filePath, (err, stat) => {
     if (err || !stat.isFile()) return send404(res);
     const ext = path.extname(filePath).toLowerCase();
-    fs.readFile(filePath, (readErr, data) => {
-      if (readErr) return send404(res);
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-      res.end(data);
-    });
+    const type = MIME[ext] || 'application/octet-stream';
+    const size = stat.size;
+    // Browsers fetch video in byte ranges; an MP4 whose index (moov) sits at
+    // the end of the file can't play at all without them.
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (m && (m[1] || m[2])) {
+      let start = m[1] ? parseInt(m[1], 10) : size - parseInt(m[2], 10);
+      let end = m[1] && m[2] ? parseInt(m[2], 10) : size - 1;
+      start = Math.max(0, start); end = Math.min(end, size - 1);
+      if (start > end || start >= size) {
+        res.writeHead(416, { 'Content-Range': `bytes */${size}` });
+        return res.end();
+      }
+      res.writeHead(206, {
+        'Content-Type': type,
+        'Content-Length': end - start + 1,
+        'Content-Range': `bytes ${start}-${end}/${size}`,
+        'Accept-Ranges': 'bytes',
+      });
+      if (req.method === 'HEAD') return res.end();
+      return fs.createReadStream(filePath, { start, end }).on('error', () => res.destroy()).pipe(res);
+    }
+    res.writeHead(200, { 'Content-Type': type, 'Content-Length': size, 'Accept-Ranges': 'bytes' });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(filePath).on('error', () => res.destroy()).pipe(res);
   });
 }
 

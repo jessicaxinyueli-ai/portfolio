@@ -43,9 +43,9 @@
   --err:       var(--color-error);
 
   /* ---------- Typography: families ---------- */
-  --font-display: 'Newsreader', Georgia, serif;
-  --font-serif:   'Newsreader', Georgia, serif;
-  --font-sans:    'Work Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-serif:   'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-sans:    'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-cjk:     'Noto Sans SC', sans-serif;
   --font-mono:    'Space Mono', monospace;
 
