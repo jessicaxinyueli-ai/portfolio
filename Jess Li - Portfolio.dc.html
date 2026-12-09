@@ -179,8 +179,8 @@
      reaches the top (and always on About). Hidden while a case-study sheet
      is open -- the sheet has its own close button. Opens/closes with
      clip-path so the text never distorts. */
-  [data-nav]{position:fixed !important;top:10px !important;left:50% !important;right:auto !important;bottom:auto !important;transform:translateX(-50%);width:min(488px,calc(100vw - 32px));height:42px;box-sizing:border-box;flex-direction:row !important;justify-content:space-between !important;align-items:center !important;gap:12px !important;padding:0 8px 0 16px !important;border:none !important;border-radius:999px;background:linear-gradient(rgba(32,32,32,.08),rgba(32,32,32,.08)),rgba(255,255,255,.75) !important;-webkit-backdrop-filter:blur(12px) !important;backdrop-filter:blur(12px) !important;clip-path:inset(50% 36% round 999px);visibility:hidden;pointer-events:none;transition:clip-path .14s ease-in,visibility 0s linear .14s,opacity 1.5s ease,filter 1.5s ease !important;}
-  [data-nav].nav-shown{clip-path:inset(0 0 round 999px);visibility:visible;pointer-events:auto;transition:clip-path .55s cubic-bezier(.2,1.12,.3,1),visibility 0s,opacity 1.5s ease,filter 1.5s ease !important;}
+  [data-nav]{position:fixed !important;top:10px !important;left:50% !important;right:auto !important;bottom:auto !important;transform:translateX(-50%);width:min(488px,calc(100vw - 32px));height:42px;box-sizing:border-box;flex-direction:row !important;justify-content:space-between !important;align-items:center !important;gap:12px !important;padding:0 8px 0 16px !important;border:none !important;border-radius:999px;background:linear-gradient(rgba(32,32,32,.08),rgba(32,32,32,.08)),rgba(255,255,255,.75) !important;-webkit-backdrop-filter:blur(12px) !important;backdrop-filter:blur(12px) !important;clip-path:inset(0 calc(50% - 36px) calc(100% - 5px) calc(50% - 36px) round 999px);visibility:hidden;pointer-events:none;transition:clip-path .5s cubic-bezier(.65,0,.35,1),visibility 0s linear .5s,opacity 1.5s ease,filter 1.5s ease !important;}
+  [data-nav].nav-shown{clip-path:inset(0 0 round 999px);visibility:visible;pointer-events:auto;transition:clip-path .9s cubic-bezier(.65,0,.25,1),visibility 0s,opacity 1.5s ease,filter 1.5s ease !important;}
   [data-ambient="night"] [data-nav]{background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)),rgba(18,18,20,.72) !important;}
   [data-nav]::before,[data-nav]::after{display:none !important;}
   [data-nav] .nav-right{flex-direction:row !important;align-items:center !important;gap:16px !important;}
@@ -188,9 +188,11 @@
   [data-nav] .navset [data-navlink]{font-size:15px !important;padding:0 !important;}
   [data-nav] .navset-toc{display:none !important;}
   .nav-name{background:none;border:none;padding:0;cursor:pointer;font-family:var(--font-sans);font-size:15px;font-weight:500;color:var(--ink);letter-spacing:-.005em;}
-  @media (max-width:640px){ [data-nav]{top:16px !important;} }
+  /* Contents fade in after the pill has started growing, so no text slivers show in the handle. */
+  [data-nav] > *{opacity:0;transition:opacity .12s ease;}
+  [data-nav].nav-shown > *{opacity:1;transition:opacity .35s ease .45s;}
   /* Close button that rides at the top-right of an open case-study sheet. */
-  .sheet-x{position:sticky;top:16px;height:0;z-index:20;display:flex;justify-content:flex-end;padding-right:16px;pointer-events:none;}
+  .sheet-x{position:sticky;top:var(--sheet-gap,16px);height:0;z-index:20;display:flex;justify-content:flex-end;padding-right:16px;pointer-events:none;}
   .sheet-x .sheet-close{pointer-events:auto;width:44px;height:44px;margin-top:16px;box-shadow:0 1px 2px rgba(0,0,0,.06);}
   /* Nav active indicator */
   [data-navlink]{position:relative;}
@@ -420,10 +422,11 @@
      per-project gradient lives INSIDE the sheet as a sticky viewport-tall
      layer, so it still rises from the bottom of the screen. overflow:clip
      (not hidden) keeps the sticky children working. */
-  .home-hero{position:sticky !important;top:0;height:calc(100vh - 128px);height:calc(100svh - 128px);min-height:360px;justify-content:center !important;padding-top:0 !important;padding-bottom:0 !important;z-index:0;}
+  .home-hero{position:sticky !important;top:0;height:100vh;height:100svh;margin-bottom:0 !important;min-height:420px;justify-content:center !important;padding-top:0 !important;padding-bottom:0 !important;z-index:0;}
+  .home-hero .hero-onphoto{width:var(--hero-w,100%) !important;margin:0 auto;}
   .work-sheet{position:relative;z-index:1;background:var(--paper);border-radius:24px 24px 0 0;overflow:clip;box-shadow:0 -1px 0 var(--line),0 -18px 48px -24px rgba(20,20,22,.18);}
   .work-sheet > *:not(.work-focus-bg){position:relative;z-index:1;}
-  .work-sheet-handle{display:block;width:72px;height:5px;border-radius:999px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin:10px auto 0;}
+  .work-sheet-handle{display:block;width:72px;height:5px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin:10px auto 0;}
   .home-frozen{position:fixed !important;left:0;right:0;top:var(--freeze-top,0px);pointer-events:none;}
   .home-frozen .home-hero{position:relative !important;transform:translateY(var(--hero-shift,0px));}
   /* Case study header (sheet): title, intro paragraphs, stacked label/value pairs */
@@ -434,12 +437,57 @@
   .sheet-meta > div,.sheet-meta sc-if > div{display:flex;flex-direction:column;gap:4px;}
   .sheet-meta dt{font-size:14px;color:var(--muted-2);margin:0;}
   .sheet-meta dd{font-size:15px;color:var(--ink);margin:0;}
+  /* ===== Case study progress pill =====
+     Same frosted material as the nav pill. Grows out of a handle-sized
+     sliver at the bottom once you're into the body; shows the current
+     section, n/total and a fill line; tap to expand into the section list;
+     at the end it turns into "Next: <project>". */
+  .prog-dock{position:fixed;left:50%;bottom:calc(var(--sheet-gap,16px) + 16px);transform:translateX(-50%);z-index:30;display:flex;align-items:flex-end;gap:8px;pointer-events:none;}
+  .prog-dock > *{pointer-events:auto;}
+  .prog-pill{position:relative;flex:0 0 auto;width:min(340px,calc(100vw - 2 * var(--sheet-gap,16px) - 32px - 52px));border-radius:22px;background:linear-gradient(rgba(32,32,32,.08),rgba(32,32,32,.08)),rgba(255,255,255,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px -14px rgba(20,20,22,.35);font-family:var(--font-sans);clip-path:inset(calc(100% - 5px) calc(50% - 36px) 0 calc(50% - 36px) round 999px);visibility:hidden;transition:clip-path .5s cubic-bezier(.65,0,.35,1),visibility 0s linear .5s;}
+  .prog-pill.on{clip-path:inset(0 0 0 0 round 22px);visibility:visible;transition:clip-path .9s cubic-bezier(.65,0,.25,1),visibility 0s;}
+  [data-ambient="night"] .prog-pill{background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)),rgba(18,18,20,.75);}
+  .prog-pill.open{background:linear-gradient(rgba(32,32,32,.05),rgba(32,32,32,.05)),rgba(255,255,255,.94);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);}
+  [data-ambient="night"] .prog-pill.open{background:rgba(18,18,20,.94);}
+  .prog-top{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink);background:linear-gradient(rgba(32,32,32,.08),rgba(32,32,32,.08)),rgba(255,255,255,.78);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px -14px rgba(20,20,22,.35);clip-path:circle(0 at 50% 100%);visibility:hidden;transition:clip-path .5s cubic-bezier(.65,0,.35,1),visibility 0s linear .5s,transform .2s ease;}
+  .prog-dock.on .prog-top{clip-path:circle(50% at 50% 50%);visibility:visible;transition:clip-path .7s cubic-bezier(.65,0,.25,1) .25s,visibility 0s,transform .2s ease;}
+  .prog-top:hover{transform:translateY(-2px);}
+  [data-ambient="night"] .prog-top{background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)),rgba(18,18,20,.75);}
+  .prog-pill > *{opacity:0;transition:opacity .12s ease;}
+  .prog-pill.on > *{opacity:1;transition:opacity .35s ease .45s;}
+  .prog-list{max-height:0;overflow:hidden;display:flex;flex-direction:column;padding:0 6px;transition:max-height .45s cubic-bezier(.65,0,.35,1),padding .45s cubic-bezier(.65,0,.35,1);}
+  .prog-pill.open .prog-list{max-height:min(60vh,420px);overflow-y:auto;padding:8px 6px 2px;}
+  .prog-item{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;border:none;background:none;cursor:pointer;padding:8px 10px;border-radius:12px;font-family:inherit;font-size:14px;line-height:1.35;color:color-mix(in srgb,var(--ink) 62%,transparent);transition:background-color .2s ease,color .2s ease;}
+  .prog-item:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);}
+  .prog-item.is-active{color:var(--ink);font-weight:600;}
+  .prog-n{font-size:11px;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--ink) 40%,transparent);font-weight:500;}
+  .prog-bar{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 16px;border:none;background:none;cursor:pointer;font-family:inherit;font-size:14px;color:var(--ink);}
+  .prog-label{position:relative;flex:1;min-width:0;height:20px;overflow:hidden;text-align:left;}
+  .prog-label > span{position:absolute;inset:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:20px;font-weight:500;}
+  .prog-label > span.in{animation:progIn .45s cubic-bezier(.22,1,.36,1);}
+  .prog-label > span.out{animation:progOut .3s cubic-bezier(.55,0,.75,.4) forwards;}
+  @keyframes progIn{from{transform:translateY(100%);opacity:0;}to{transform:none;opacity:1;}}
+  @keyframes progOut{from{transform:none;opacity:1;}to{transform:translateY(-100%);opacity:0;}}
+  .prog-count{font-size:12px;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--ink) 50%,transparent);}
+  .prog-chev{flex:0 0 auto;color:color-mix(in srgb,var(--ink) 50%,transparent);transition:transform .35s ease;}
+  .prog-pill.open .prog-chev{transform:rotate(180deg);}
+  .prog-arrow{display:none;flex:0 0 auto;}
+  .prog-pill.end .prog-arrow{display:block;animation:progIn .45s cubic-bezier(.22,1,.36,1);}
+  .prog-pill.end .prog-chev,.prog-pill.end .prog-count{display:none;}
+  .prog-fill{position:absolute;left:16px;right:16px;bottom:6px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;transition:opacity .3s ease;}
+  .prog-fill > i{display:block;height:100%;width:0;border-radius:inherit;background:var(--ink);}
+  .prog-pill.end .prog-fill{opacity:0;}
+  @media (prefers-reduced-motion:reduce){ .prog-pill,.prog-pill.on,.prog-list{transition:none;} .prog-label > span.in,.prog-label > span.out{animation:none;} }
   /* ===== Case study as a sheet over Home ===== */
   @keyframes sheetUp{from{transform:translateY(100vh);}to{transform:translateY(0);}}
   @keyframes sheetDown{from{transform:translateY(0);}to{transform:translateY(100vh);}}
   @keyframes dimIn{from{opacity:0;}to{opacity:1;}}
-  .case-sheet{position:relative;z-index:6;margin:0;min-height:100vh;background:var(--paper);border-radius:16px 16px 0 0;overflow:clip;box-shadow:0 -12px 48px -20px rgba(0,0,0,.35);animation:sheetUp .62s cubic-bezier(.2,1.04,.32,1);}
+  .case-sheet{position:relative;z-index:6;margin:var(--sheet-gap) var(--sheet-gap) var(--sheet-gap);min-height:calc(100vh - 2 * var(--sheet-gap));background:var(--paper);border-radius:16px;overflow:clip;clip-path:inset(var(--clip-t,0px) 0 var(--clip-b,0px) 0 round 16px);box-shadow:0 -12px 48px -20px rgba(0,0,0,.35);animation:sheetUp .62s cubic-bezier(.2,1.04,.32,1);}
   .case-sheet.closing{animation:sheetDown .42s cubic-bezier(.55,0,.9,.4) forwards;}
+  :root{--sheet-gap:16px;}
+  @media (max-width:640px){ :root{--sheet-gap:10px;} }
+  /* Overlays that live inside the sheet (lightbox, coming-soon) must not be clipped. */
+  .case-sheet.noclip{clip-path:none;}
   .sheet-dim{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.5);animation:dimIn .45s ease;transition:opacity .42s ease;}
   .sheet-dim.closing{opacity:0;}
   .sheet-close{width:36px;height:36px;border-radius:50%;border:none;background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .2s ease,background-color .2s ease;}
@@ -447,11 +495,11 @@
   @media (prefers-reduced-motion:reduce){ .case-sheet,.case-sheet.closing,.sheet-dim{animation:none;} }
   /* Cards fill the headline's column exactly (.hero-copy is 684px wide and
      centered at >=860px; below that both share the header gutter). */
-  .work-stack{display:flex;flex-direction:column;gap:clamp(56px,7vw,96px);}
+  .work-stack{display:flex;flex-direction:column;gap:clamp(88px,14vh,180px);margin:0 auto;}
   .work-card{width:100%;}
   .work-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
   .work-pill{display:inline-flex;align-items:center;font-family:var(--font-sans);font-size:12px;font-weight:500;line-height:1;letter-spacing:.01em;color:var(--ink-2);background:color-mix(in srgb,var(--paper) 55%,transparent);border:1px solid var(--line);border-radius:999px;padding:6px 11px;white-space:nowrap;}
-  @media (min-width:860px){ .work-stack{max-width:684px;margin:0 auto;} }
+  @media (min-width:860px){ .work-stack{max-width:min(1080px, calc((100vh - 240px) * 4 / 3));max-width:min(1080px, calc((100svh - 240px) * 4 / 3));} }
   [data-ambient="night"]{--glow-c1:rgba(255,255,255,.36);--glow-c2:rgba(255,255,255,0);}
   [data-ambient="night"] .grain{mix-blend-mode:overlay;opacity:.09;}
   [data-ambient="plain"] .grain{mix-blend-mode:multiply;opacity:.07;}
@@ -533,7 +581,7 @@
     </defs>
   </svg>
   <nav data-nav="" style="position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;justify-content:space-between;align-items:center;padding:14.4px clamp(18px,4.5vw,57.6px);--font-sans:'Manrope',ui-sans-serif,system-ui,sans-serif;opacity:{{ siteContentOpacity }};filter:{{ siteContentFilter }};transition:opacity 1.5s ease,filter 1.5s ease;">
-    <button class="nav-name" onClick="{{ goHome }}" aria-label="Home — Jess Li">Jess Li</button>
+    <button class="logo-btn" onClick="{{ goHome }}" aria-label="Home — Jess Li" style="background:none;border:none;cursor:pointer;padding:0;line-height:0;display:flex;align-items:center;transition:filter .35s ease;" style-hover="filter:blur(1.8px)"><img class="logo-mark" src="assets/yue-logo.png" alt="悦" style="height:24px;width:auto;display:block;"></button>
     <div class="nav-right" style="display:flex;align-items:center;gap:clamp(16.2px,2.7vw,34.2px);">
       <sc-if value="{{ showCaseNav }}">
         <div class="navset navset-toc" style="display:flex;gap:clamp(16.2px,2.7vw,34.2px);align-items:center;font-family:var(--font-sans);font-size:14px;letter-spacing:.01em;color:#96969c;">
@@ -640,9 +688,28 @@
   <div class="{{ sheetDimClass }}" data-sheetdim="" onClick="{{ closeCase }}" aria-hidden="true"></div>
   <section data-screen-label="Case Study" data-casesheet="" class="{{ caseSheetClass }}" style="--font-sans:'Manrope',ui-sans-serif,system-ui,sans-serif;opacity:{{ siteContentOpacity }};filter:{{ siteContentFilter }};transition:opacity 1.5s ease,filter 1.5s ease;">
     <div class="sheet-x"><button type="button" class="sheet-close" onClick="{{ closeCase }}" aria-label="Close case study"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
+    <sc-if value="{{ hasCase }}" hint-placeholder-val="{{ false }}">
+      <div class="prog-dock" data-progdock="">
+      <div class="prog-pill" data-progpill="" data-nexttitle="{{ next.title }}">
+        <div class="prog-list" role="list">
+          <sc-for list="{{ toc }}" as="t" hint-placeholder-count="6">
+            <button type="button" class="prog-item" data-progitem="" onClick="{{ t.goPill }}"><span class="prog-n">{{ t.n }}</span><span class="prog-item-label">{{ t.label }}</span></button>
+          </sc-for>
+        </div>
+        <button type="button" class="prog-bar" onClick="{{ progPillTap }}" aria-label="Case study sections">
+          <span class="prog-label" data-proglabel=""><span></span></span>
+          <span class="prog-count" data-progcount=""></span>
+          <svg class="prog-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+          <svg class="prog-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          <span class="prog-fill" aria-hidden="true"><i data-progfillbar=""></i></span>
+        </button>
+      </div>
+      <button type="button" class="prog-top" onClick="{{ scrollTop }}" aria-label="Back to top"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"></path><path d="m5 12 7-7 7 7"></path></svg></button>
+      </div>
+    </sc-if>
     <!-- PASSWORD GATE -->
     <sc-if value="{{ locked }}" hint-placeholder-val="{{ false }}">
-      <div style="max-width:1062px;margin:0 auto;padding:clamp(93.6px,11.7vw,135px) clamp(36px,7.2vw,86.4px) 0;">
+      <div style="max-width:1062px;margin:0 auto;padding:clamp(93.6px,11.7vw,135px) clamp(36px,7.2vw,86.4px) clamp(72px,10vh,120px);">
         <div style="display:none;justify-content:space-between;flex-wrap:wrap;gap:9px;font-family:var(--font-sans);font-size:9px;letter-spacing:.04em;color:var(--muted-2);border-bottom:1px solid var(--line);padding-bottom:11.7px;margin-bottom:clamp(36px,5.4vw,54px);">
           <button onClick="{{ goWork }}" style="background:none;border:none;cursor:pointer;color:inherit;padding:0;letter-spacing:.04em;" style-hover="color:var(--accent)">← Index</button>
           <span>Case Study No. {{ curNum }}</span>
@@ -1374,42 +1441,8 @@
       </div>
     </sc-if>
 
-    <!-- NEXT / footer -->
-    <div style="max-width:1062px;margin:clamp(50.4px,7.2vw,108px) auto 0;padding:0 clamp(36px,7.2vw,86.4px) clamp(54px,7.2vw,99px);">
-      <div style="display:flex;justify-content:flex-end;margin-bottom:clamp(32.4px,4.5vw,50.4px);">
-        <button onClick="{{ scrollTop }}" style="background:none;border:1px solid var(--line);border-radius:18px;cursor:pointer;font-family:var(--font-sans);font-size:10px;letter-spacing:.02em;color:var(--ink);padding:8.1px 14.4px;" style-hover="border-color:var(--accent);color:var(--accent)">Back to top</button>
-      </div>
-      <div style="font-family:var(--font-sans);font-size:10px;letter-spacing:.04em;color:var(--accent);margin-bottom:19.8px;">Next On</div>
-      <div class="next-grid-container">
-        <div class="next-grid">
-          <sc-for list="{{ nextTwo }}" as="np" hint-placeholder-count="2">
-            <div style="display:flex;flex-direction:column;gap:12.6px;">
-              <figure class="feat-figure" onClick="{{ np.openImg }}" style="margin:0;cursor:{{ np.coverCursor }};width:100%;">
-                <div class="feat-cover" style="position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--surface);border-radius:12.6px;">
-                  <sc-if value="{{ np.homeFullImg }}" hint-placeholder-val="{{ false }}">
-                    <img data-lazysrc="{{ np.homeFullImg }}" alt="{{ np.title }} — cover" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:var(--surface);">
-                  </sc-if>
-                  <sc-if value="{{ np.homeCoverVideo }}" hint-placeholder-val="{{ false }}">
-                    <video src="{{ np.homeCoverVideo }}" loop="{{ true }}" muted="{{ true }}" playsInline="{{ true }}" preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale({{ np.homeCoverScale }});"></video>
-                  </sc-if>
-                  <sc-if value="{{ np.coverImage }}" hint-placeholder-val="{{ false }}">
-                    <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#15356e 0%,#08449a 30%,#484aae 50%,#7a49b2 70%,#b538b0 100%);"><div style="width:74%;aspect-ratio:1753/501;"><image-slot id="nextcover-{{ np.slug }}" src="{{ np.coverImage }}" style="width:100%;height:100%;display:block;" shape="rect" fit="contain" placeholder="{{ np.title }}"></image-slot></div></div>
-                  </sc-if>
-                  <sc-if value="{{ np.homeNoCoverVideo }}" hint-placeholder-val="{{ true }}">
-                    <image-slot id="nexthome-{{ np.slug }}" style="position:absolute;inset:0;width:100%;height:100%;display:block;" shape="rect" fit="cover" placeholder="{{ np.title }} — cover image"></image-slot>
-                  </sc-if>
-                  <div class="feat-blur"><div class="feat-blur-bg"></div></div>
-                </div>
-              </figure>
-              <div>
-                <div style="font-family:var(--font-serif);font-weight:700;font-size:19px;line-height:1.2;letter-spacing:-.015em;color:var(--ink);">{{ np.title }}</div>
-                <div style="font-family:var(--font-sans);font-size:11px;color:var(--muted-2);margin-top:3.6px;">{{ np.metaLine }}</div>
-              </div>
-            </div>
-          </sc-for>
-        </div>
-      </div>
-    </div>
+    <!-- bottom room so the last lines clear the progress dock -->
+    <div aria-hidden="true" style="height:clamp(120px,16vh,180px);"></div>
     </div>
     <sc-if value="{{ showComingSoon }}" hint-placeholder-val="{{ false }}">
       <div style="position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:clamp(21.6px,5.4vw,57.6px);background:color-mix(in srgb, var(--paper) 42%, transparent);">
@@ -2254,7 +2287,9 @@ class Component extends DCLogic {
       if (pct) pct.textContent = String(Math.round(p * 100)).padStart(2,'0');
     }
     let active = 0;
-    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= 140) active = i; });
+    const actLine = Math.max(140, window.innerHeight * 0.4);
+    secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= actLine) active = i; });
+    if (art) { const r = art.getBoundingClientRect(); const total = r.height - window.innerHeight; this.updateProgPill(total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1, active, secs, art); }
     if (active !== this._activeSec) {
       this._activeSec = active;
       root.querySelectorAll('[data-tocitem]').forEach((el, i) => {
@@ -2270,6 +2305,51 @@ class Component extends DCLogic {
         const lab = el.querySelector('[data-toclabel]');
         if (lab) { lab.style.color = on ? 'var(--ink)' : 'var(--muted-2)'; lab.style.fontWeight = on ? '600' : '400'; }
       });
+    }
+  }
+  setProgOpen(open){
+    const root = this.rootRef.current; const pill = root && root.querySelector('[data-progpill]'); if (!pill) return;
+    pill.classList.toggle('open', !!open);
+    if (open && !this._progOutside) {
+      this._progOutside = (e) => { const p = this.rootRef.current && this.rootRef.current.querySelector('[data-progpill]'); if (p && !p.contains(e.target)) this.setProgOpen(false); };
+      setTimeout(() => document.addEventListener('pointerdown', this._progOutside), 0);
+    } else if (!open && this._progOutside) { document.removeEventListener('pointerdown', this._progOutside); this._progOutside = null; }
+  }
+  progPillTap(){
+    const root = this.rootRef.current; const pill = root && root.querySelector('[data-progpill]'); if (!pill) return;
+    if (pill.classList.contains('end')) {
+      const cur = this.PROJECTS.findIndex(p => p.slug === this.state.slug);
+      const list = this.PROJECTS.filter(p => p.available !== false || p.locked);
+      const i = list.findIndex(p => p.slug === this.state.slug);
+      const nx = list[(i + 1) % list.length]; if (nx && cur !== -1) this.transitionToCase(nx.slug);
+      return;
+    }
+    this.setProgOpen(!pill.classList.contains('open'));
+  }
+  // Progress pill: current section, n/total, fill line, end -> "Next".
+  updateProgPill(p, active, secs, art){
+    const root = this.rootRef.current; const pill = root && root.querySelector('[data-progpill]'); if (!pill || !art) return;
+    const vh = window.innerHeight;
+    const inBody = art.getBoundingClientRect().top < vh * 0.6;
+    const end = p > 0.985 && !!pill.dataset.nexttitle;
+    pill.classList.toggle('on', inBody || pill.classList.contains('open'));
+    const dock = pill.parentElement; if (dock) dock.classList.toggle('on', inBody || pill.classList.contains('open'));
+    pill.classList.toggle('end', end);
+    const bar = pill.querySelector('[data-progfillbar]'); if (bar) bar.style.width = (p * 100).toFixed(2) + '%';
+    const items = [...pill.querySelectorAll('[data-progitem]')];
+    items.forEach((el, i) => el.classList.toggle('is-active', i === active));
+    const count = pill.querySelector('[data-progcount]'); if (count) count.textContent = (Math.min(active, items.length - 1) + 1) + '/' + (items.length || secs.length || 1);
+    const labelText = end ? ('Next: ' + pill.dataset.nexttitle) : ((items[active] && items[active].querySelector('.prog-item-label').textContent) || '');
+    const box = pill.querySelector('[data-proglabel]');
+    if (box && box.dataset.text !== labelText) {
+      const first = box.dataset.text == null;
+      box.dataset.text = labelText;
+      box.querySelectorAll('span.out').forEach(n => n.remove());
+      const old = box.querySelector('span:not(.out)');
+      const nu = document.createElement('span'); nu.textContent = labelText;
+      if (old && !first && !this.prefersReduced()) { old.classList.remove('in'); old.classList.add('out'); setTimeout(() => old.remove(), 320); nu.classList.add('in'); }
+      else if (old) old.remove();
+      box.appendChild(nu);
     }
   }
   setView(v){ this.fadeSwap(() => this.setState({ view:v })); }
@@ -2488,7 +2568,7 @@ class Component extends DCLogic {
     this.syncLeaves();
     if (this.state.view === 'home') { this.bindTrackEyes(); this.initCube(); this.initCarousel(); this._featIdx = 0; this._featSlug = this.PROJECTS[0].slug; requestAnimationFrame(() => this.initWorkCarousel()); }
     if (this.state.view === 'about') { this.setState({ opened:false, typed:'', typing:false }); }
-    if (this.state.view === 'work') { this.bindSketchSlider(); requestAnimationFrame(() => this.lockMockScale()); }
+    if (this.state.view === 'work') { this.bindSheetClip(); this.bindSketchSlider(); requestAnimationFrame(() => this.lockMockScale()); }
     this._prevView = this.state.view;
     this._prevSlug = this.state.slug;
     // Correct the address bar in place (no history entry) if the URL we booted
@@ -2536,7 +2616,7 @@ class Component extends DCLogic {
       requestAnimationFrame(() => this.checkVideoPlayback());
       if (this.state.view === 'about') { this.syncLeaves(); this._jIdx = -1; requestAnimationFrame(() => { this.syncLeaves(); this.updateJourneyWheel(); }); }
       if (this.state.view !== 'home' && this._cpHide) this._cpHide();
-      if (this.state.view === 'work') { this._activeSec = -1; this._scrollyActive = {}; requestAnimationFrame(() => this.trackScroll()); this.coverReveal(); this.bindSketchSlider(); requestAnimationFrame(() => this.lockMockScale()); }
+      if (this.state.view === 'work') { this.bindSheetClip(); this._activeSec = -1; this._scrollyActive = {}; requestAnimationFrame(() => this.trackScroll()); this.coverReveal(); this.bindSketchSlider(); requestAnimationFrame(() => this.lockMockScale()); }
       if (this.state.view === 'home' && prev.view !== 'home') { this.bindTrackEyes(); this.initCube(); this.initCarousel(); this._featIdx = 0; this._featSlug = this.PROJECTS[0].slug; requestAnimationFrame(() => { this.initWorkCarousel(); }); }
       if (this.state.view !== 'home') { const r = this.rootRef.current; const bg = r && r.querySelector('[data-workbg]'); if (bg) bg.style.opacity = '0'; }
       if (this.state.view === 'about' && prev.view !== 'about') this.setState({ opened:false, typed:'', typing:false });
@@ -2648,7 +2728,7 @@ class Component extends DCLogic {
     if (nav) {
       nav.classList.toggle('scrolled', y > 36);
       let show = this.state.view === 'about';
-      if (this.state.view === 'home') { const sh = root.querySelector('.work-sheet'); show = !!sh && sh.getBoundingClientRect().top <= 12; }
+      if (this.state.view === 'home') { const sh = root.querySelector('.work-sheet'); show = !!sh && sh.getBoundingClientRect().top <= 0.5; }
       nav.classList.toggle('nav-shown', show);
     }
     const wl = root.querySelector('[data-navwork]');
@@ -2961,6 +3041,38 @@ class Component extends DCLogic {
       heroShift = Math.min(y, maxStick);
     }
     this.setState({ view:'work', slug, homeY:y, heroShift, sheetClosing:false });
+  }
+  // The case sheet scrolls with the page, so a rounded viewport-inset window
+  // (gap on all four sides) is made by clipping it to [gap, vh - gap] in
+  // viewport space. Measured without the slide transform so the clip rides
+  // along with the open/close animation.
+  updateSheetClip(){
+    const root = this.rootRef.current; if (!root) return;
+    const el = root.querySelector('[data-casesheet]'); if (!el) return;
+    const gap = parseFloat(getComputedStyle(el).marginLeft) || 0;
+    const r = el.getBoundingClientRect();
+    const m = getComputedStyle(el).transform;
+    let ty = 0; if (m && m !== 'none') { const v = m.match(/matrix.*\((.+)\)/); if (v) { const p = v[1].split(',').map(parseFloat); ty = p.length === 6 ? p[5] : (p[13] || 0); } }
+    const top = r.top - ty, bottom = r.bottom - ty, vh = window.innerHeight;
+    el.style.setProperty('--clip-t', Math.max(0, gap - top) + 'px');
+    el.style.setProperty('--clip-b', Math.max(0, bottom - (vh - gap)) + 'px');
+  }
+  bindSheetClip(){
+    const root = this.rootRef.current; if (!root) return;
+    const el = root.querySelector('[data-casesheet]');
+    if (!el) { requestAnimationFrame(() => this.bindSheetClip()); return; }
+    if (!this._sheetClipBound) {
+      this._sheetClipBound = true;
+      const fn = () => { if (this.state.view === 'work') this.updateSheetClip(); };
+      window.addEventListener('scroll', fn, { passive:true });
+      window.addEventListener('resize', fn);
+      const hookLenis = () => { if (this._lenis) this._lenis.on('scroll', fn); else if (!this.prefersReduced()) setTimeout(hookLenis, 200); };
+      hookLenis();
+    }
+    if (this._sheetRO) this._sheetRO.disconnect();
+    this._sheetRO = new ResizeObserver(() => this.updateSheetClip());
+    this._sheetRO.observe(el);
+    this.updateSheetClip();
   }
   // Slide the case-study sheet back down and return to Home at the same scroll spot.
   closeCase(){
@@ -3768,6 +3880,28 @@ class Component extends DCLogic {
     cards.forEach((c, i) => { const r = c.getBoundingClientRect(); const d = r.top + r.height / 2 - mid; if (Math.abs(d) < Math.abs(off)) { off = d; idx = i; } });
     return { cards, idx, off };
   }
+  // Shrink the hero headline's box to its widest rendered line so the
+  // left-aligned text block sits at the exact horizontal center.
+  fitHeroHeadline(){
+    const root = this.rootRef.current; if (!root) return;
+    const el = root.querySelector('.home-hero .hero-onphoto'); if (!el) return;
+    el.style.removeProperty('--hero-w');
+    const base = el.getBoundingClientRect().left;
+    const range = document.createRange(); range.selectNodeContents(el);
+    let max = 0;
+    for (const r of range.getClientRects()) if (r.width > 0) max = Math.max(max, r.right - base);
+    if (max > 0) el.style.setProperty('--hero-w', Math.ceil(max + 1) + 'px');
+  }
+  bindHeroFit(){
+    const root = this.rootRef.current; if (!root) return;
+    const host = root.querySelector('.home-hero'); if (!host) return;
+    if (this._heroRO) this._heroRO.disconnect();
+    let lastW = -1;
+    this._heroRO = new ResizeObserver(() => { const w = host.clientWidth; if (w === lastW) return; lastW = w; this.fitHeroHeadline(); });
+    this._heroRO.observe(host);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.fitHeroHeadline());
+    this.fitHeroHeadline();
+  }
   initWorkCarousel(attempt){
     const root = this.rootRef.current; if (!root) return;
     const stack = root.querySelector('[data-workstack]');
@@ -3784,6 +3918,7 @@ class Component extends DCLogic {
     if (bg) bg.style.opacity = '1';
     this._workStackEl = stack;
     this.updateWorkFocus();
+    this.bindHeroFit();
   }
   // Called from trackScroll on every page scroll: tint the background for
   // whichever case study sits closest to the viewport's vertical center.
@@ -3947,7 +4082,7 @@ class Component extends DCLogic {
       homeMounted: view === 'home' || view === 'work',
       homeClass: view === 'work' ? 'home-frozen' : '',
       homeFreezeVars: view === 'work' ? ('--freeze-top:' + (-(this.state.homeY || 0)) + 'px;--hero-shift:' + (this.state.heroShift || 0) + 'px;') : '',
-      caseSheetClass: 'case-sheet' + (this.state.sheetClosing ? ' closing' : ''),
+      caseSheetClass: 'case-sheet' + (this.state.sheetClosing ? ' closing' : '') + ((this.state.lightbox || showComingSoon) ? ' noclip' : ''),
       sheetDimClass: 'sheet-dim' + (this.state.sheetClosing ? ' closing' : ''),
       closeCase: () => this.closeCase(),
       showBottomBlur: view === 'home' || view === 'about',
@@ -3959,7 +4094,8 @@ class Component extends DCLogic {
       passError: this.state.passError,
       passRef: (el) => { this._passInput = el; },
       submitPass: (e) => { if (e && e.preventDefault) e.preventDefault(); this.tryUnlock(); },
-      projects: mapped, cur, next, nextTwo, blocks, toc,
+      projects: mapped, cur, next: next || {}, nextTwo, blocks, toc: toc.map(t => ({ ...t, goPill: () => { this.setProgOpen(false); this.scrollToSection(t.id); } })),
+      progPillTap: () => this.progPillTap(),
       scrollTop: () => window.scrollTo({ top:0, behavior: this.prefersReduced() ? 'auto' : 'smooth' }),
       journey: this.JOURNEY.map((j, i) => ({ ...j, i0: i })),
       curNum: cur ? String(mapped.findIndex(p => p.slug === cur.slug) + 1).padStart(2,'0') : '00',
